@@ -1,4 +1,6 @@
 import streamlit as st
+import csv
+import io
 
 from extraction import (
     extract_text_from_file,
@@ -132,6 +134,22 @@ hr {
 </style>
 """, unsafe_allow_html=True)
 
+# --------------------------------------------------
+# REMEMBER UPLOADED INVOICE
+# --------------------------------------------------
+
+def remember_uploaded_file():
+
+    uploaded = st.session_state.get("invoice_uploader")
+
+    if uploaded is not None:
+
+        st.session_state["last_uploaded_file"] = {
+            "name": uploaded.name,
+            "data": uploaded.getvalue()
+        }
+
+   
 
 # --------------------------------------------------
 # SIDEBAR NAVIGATION
@@ -260,9 +278,7 @@ if page == "Dashboard":
     )
 
 
-# --------------------------------------------------
-# UPLOAD INVOICE PAGE
-# --------------------------------------------------
+
 
 # --------------------------------------------------
 # UPLOAD INVOICE PAGE
@@ -280,21 +296,33 @@ elif page == "Upload Invoice":
     st.divider()
 
     # Support PDF, DOCX and TXT
+        # Support PDF, DOCX and TXT
     uploaded_file = st.file_uploader(
         "Choose your invoice document",
         type=["pdf", "docx", "txt"],
-        help="Supported formats: PDF, scanned PDF, DOCX and TXT"
+        help="Supported formats: PDF, scanned PDF, DOCX and TXT",
+        key="invoice_uploader",
+        on_change=remember_uploaded_file
     )
 
-    # ------------------------------------------
-    # NO FILE UPLOADED
-    # ------------------------------------------
+    # Restore previously uploaded invoice after navigation
+    if uploaded_file is None:
 
+        saved_file = st.session_state.get("last_uploaded_file")
+
+        if saved_file is not None:
+
+            uploaded_file = io.BytesIO(saved_file["data"])
+            uploaded_file.name = saved_file["name"]
+
+    # Check whether an invoice is available
     if uploaded_file is None:
 
         st.info(
             "📤 Please upload an invoice file to continue."
         )
+
+    
 
     else:
 
@@ -608,12 +636,17 @@ elif page == "Upload Invoice":
 # INVOICE HISTORY PAGE
 # --------------------------------------------------
 
+
+# --------------------------------------------------
+# INVOICE HISTORY PAGE
+# --------------------------------------------------
+
 elif page == "Invoice History":
 
     st.title("📚 Invoice History")
 
     st.write(
-        "View and search previously processed invoices."
+        "View, search and download previously processed invoices."
     )
 
     st.divider()
@@ -679,6 +712,48 @@ elif page == "Invoice History":
                 invoice_data,
                 use_container_width=True,
                 hide_index=True
+            )
+
+            # --------------------------------------
+            # DOWNLOAD INVOICE HISTORY AS CSV
+            # --------------------------------------
+
+            st.divider()
+
+            st.subheader("📥 Export Invoice History")
+
+            csv_buffer = io.StringIO()
+
+            writer = csv.writer(csv_buffer)
+
+            # CSV headings
+            writer.writerow([
+                "ID",
+                "Vendor Name",
+                "Invoice Number",
+                "Invoice Date",
+                "Grand Total (INR)"
+            ])
+
+            # Add filtered invoice records
+            for invoice in filtered_invoices:
+
+                writer.writerow([
+                    invoice[0],
+                    invoice[1],
+                    invoice[2],
+                    invoice[3],
+                    invoice[4]
+                ])
+
+            csv_data = "\ufeff" + csv_buffer.getvalue()
+
+            st.download_button(
+                label="⬇️ Download Invoice History (CSV)",
+                data=csv_data,
+                file_name="SmartInvoice_Invoice_History.csv",
+                mime="text/csv",
+                key="download_invoice_history"
             )
 
         else:
