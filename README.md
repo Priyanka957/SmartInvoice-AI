@@ -5,6 +5,12 @@ SmartInvoice AI is a Python-based document processing application that automatic
 
 The application helps identify missing invoice information, incorrect calculations, and duplicate invoices while maintaining invoice records using an SQLite database.
 
+## 🌐 Live Demo
+
+Try the deployed application:
+
+🚀 **[Open SmartInvoice AI](https://smartinvoice-ai-yai8dyyc9vjqej8rzdwio4.streamlit.app/)**
+
 ## 🚀 Features
 
 - **Multiple Document Upload:** Upload invoices in PDF, DOCX, and TXT formats.
