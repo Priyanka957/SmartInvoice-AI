@@ -234,9 +234,6 @@ https://smartinvoice-ai-yai8dyyc9vjqej8rzdwio4.streamlit.app/
 
 https://github.com/Priyanka957/SmartInvoice-AI
 
-**3–5 Minute Demo Video:**
-
-[Add your demo video link here]
 
 ---
 
