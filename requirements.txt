@@ -1,0 +1,6 @@
+streamlit==1.68.0
+pdfplumber==0.11.11
+pdf2image==1.17.1
+pytesseract==0.3.13
+Pillow==13.0.0
+python-docx
